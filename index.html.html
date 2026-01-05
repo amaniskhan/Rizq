@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rizq - GCC's Free Marketplace</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #0D9488;
+            --primary-light: #14B8A6;
+            --primary-dark: #0F766E;
+            --secondary: #F59E0B;
+            --bg: #FAFAF9;
+            --bg-card: #FFFFFF;
+            --text: #1C1917;
+            --text-secondary: #78716C;
+            --text-muted: #A8A29E;
+            --border: #E7E5E4;
+            --success: #10B981;
+            --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+            --shadow: 0 4px 6px -1px rgba(0,0,0,0.07), 0 2px 4px -2px rgba(0,0,0,0.05);
+            --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.08), 0 4px 6px -4px rgba(0,0,0,0.05);
+            --radius: 12px;
+            --radius-lg: 16px;
+            --font-en: 'Plus Jakarta Sans', sans-serif;
+            --font-ar: 'Noto Kufi Arabic', sans-serif;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body { font-family: var(--font-en); background: var(--bg); color: var(--text); line-height: 1.6; min-height: 100vh; }
+        body[dir="rtl"] { font-family: var(--font-ar); }
+        .container { max-width: 1280px; margin: 0 auto; padding: 0 20px; }
+        
+        .btn {
+            display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+            padding: 12px 24px; border-radius: var(--radius); font-weight: 600; font-size: 14px;
+            cursor: pointer; transition: all 0.2s ease; border: none; text-decoration: none;
+        }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: var(--primary-dark); transform: translateY(-1px); box-shadow: var(--shadow); }
+        .btn-secondary { background: var(--bg); color: var(--text); border: 1px solid var(--border); }
+        .btn-secondary:hover { background: var(--border); }
+        .btn-ghost { background: transparent; color: var(--text-secondary); }
+        .btn-ghost:hover { background: var(--bg); color: var(--text); }
+
+        /* Header */
+        header { background: var(--bg-card); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 100; }
+        .header-main { display: flex; align-items: center; justify-content: space-between; padding: 16px 0; gap: 24px; }
+        .logo { display: flex; align-items: center; gap: 10px; text-decoration: none; flex-shrink: 0; }
+        .logo-icon {
+            width: 40px; height: 40px; background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            border-radius: 10px; display: flex; align-items: center; justify-content: center;
+            color: white; font-weight: 700; font-size: 18px;
+        }
+        .logo-text { font-size: 24px; font-weight: 700; color: var(--text); }
+        .logo-text span { color: var(--primary); }
+        
+        .search-bar { flex: 1; max-width: 600px; position: relative; }
+        .search-bar input {
+            width: 100%; padding: 14px 20px 14px 48px; border: 1px solid var(--border);
+            border-radius: var(--radius); font-size: 15px; background: var(--bg); transition: all 0.2s ease;
+        }
+        .search-bar input:focus { outline: none; border-color: var(--primary); background: white; box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.1); }
+        .search-bar svg { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: var(--text-muted); }
+        [dir="rtl"] .search-bar svg { left: auto; right: 16px; }
+        [dir="rtl"] .search-bar input { padding: 14px 48px 14px 20px; }
+        
+        .header-actions { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+        .lang-switch { padding: 8px 12px; font-size: 13px; font-weight: 600; }
+        .post-btn { background: linear-gradient(135deg, var(--secondary) 0%, #F97316 100%); }
+        .post-btn:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3); }
+
+        /* Categories Nav */
+        .categories-nav { background: var(--bg-card); border-bottom: 1px solid var(--border); overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+        .categories-nav::-webkit-scrollbar { display: none; }
+        .categories-list { display: flex; gap: 4px; padding: 12px 0; list-style: none; }
+        .category-item { flex-shrink: 0; }
+        .category-link {
+            display: flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: var(--radius);
+            text-decoration: none; color: var(--text-secondary); font-size: 14px; font-weight: 500;
+            transition: all 0.2s ease; white-space: nowrap;
+        }
+        .category-link:hover, .category-link.active { background: var(--primary); color: white; }
+        .category-link svg { width: 18px; height: 18px; }
+
+        /* Hero */
+        .hero { padding: 48px 0; text-align: center; background: linear-gradient(180deg, var(--bg-card) 0%, var(--bg) 100%); }
+        .hero h1 { font-size: clamp(28px, 5vw, 42px); font-weight: 700; margin-bottom: 12px; }
+        .hero h1 span { color: var(--primary); }
+        .hero p { color: var(--text-secondary); font-size: 17px; max-width: 500px; margin: 0 auto 32px; }
+        .hero-stats { display: flex; justify-content: center; gap: 48px; flex-wrap: wrap; }
+        .stat { text-align: center; }
+        .stat-value { font-size: 28px; font-weight: 700; color: var(--primary); }
+        .stat-label { font-size: 13px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+
+        /* Location Bar */
+        .location-bar { background: var(--bg-card); padding: 16px 0; border-bottom: 1px solid var(--border); }
+        .location-selector { display: flex; align-items: center; gap: 12px; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+        .location-chip {
+            display: flex; align-items: center; gap: 6px; padding: 8px 16px; background: var(--bg);
+            border: 1px solid var(--border); border-radius: 100px; font-size: 14px; font-weight: 500;
+            color: var(--text-secondary); cursor: pointer; transition: all 0.2s ease; white-space: nowrap; flex-shrink: 0;
+        }
+        .location-chip:hover, .location-chip.active { background: var(--primary); border-color: var(--primary); color: white; }
+
+        /* Listings */
+        .listings-section { padding: 32px 0 64px; }
+        .section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; flex-wrap: wrap; gap: 16px; }
+        .section-title { font-size: 22px; font-weight: 700; }
+        .section-actions { display: flex; gap: 12px; }
+        .filter-btn {
+            display: flex; align-items: center; gap: 6px; padding: 10px 16px; background: var(--bg-card);
+            border: 1px solid var(--border); border-radius: var(--radius); font-size: 14px; font-weight: 500;
+            color: var(--text-secondary); cursor: pointer; transition: all 0.2s ease;
+        }
+        .filter-btn:hover { border-color: var(--primary); color: var(--primary); }
+        .listings-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
+
+        /* Listing Card */
+        .listing-card {
+            background: var(--bg-card); border-radius: var(--radius-lg); overflow: hidden;
+            border: 1px solid var(--border); transition: all 0.3s ease; cursor: pointer;
+        }
+        .listing-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); border-color: transparent; }
+        .listing-image { position: relative; aspect-ratio: 4/3; overflow: hidden; background: var(--bg); }
+        .listing-image img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.3s ease; }
+        .listing-card:hover .listing-image img { transform: scale(1.05); }
+        .listing-badge {
+            position: absolute; top: 12px; left: 12px; padding: 4px 10px; background: var(--primary);
+            color: white; font-size: 11px; font-weight: 600; border-radius: 6px; text-transform: uppercase;
+        }
+        [dir="rtl"] .listing-badge { left: auto; right: 12px; }
+        .listing-badge.featured { background: var(--secondary); }
+        .listing-favorite {
+            position: absolute; top: 12px; right: 12px; width: 36px; height: 36px; background: white;
+            border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            cursor: pointer; transition: all 0.2s ease; box-shadow: var(--shadow);
+        }
+        [dir="rtl"] .listing-favorite { right: auto; left: 12px; }
+        .listing-favorite:hover { transform: scale(1.1); }
+        .listing-favorite.active svg { fill: #EF4444; color: #EF4444; }
+        .listing-favorite svg { width: 18px; height: 18px; color: var(--text-muted); }
+        .listing-content { padding: 16px; }
+        .listing-price { font-size: 20px; font-weight: 700; color: var(--primary); margin-bottom: 4px; }
+        .listing-title {
+            font-size: 15px; font-weight: 500; color: var(--text); margin-bottom: 8px;
+            display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+        }
+        .listing-meta { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+        .listing-meta-item { display: flex; align-items: center; gap: 4px; font-size: 13px; color: var(--text-muted); }
+        .listing-meta-item svg { width: 14px; height: 14px; }
+        .listing-footer {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 12px 16px; border-top: 1px solid var(--border); background: var(--bg);
+        }
+        .listing-seller { display: flex; align-items: center; gap: 8px; }
+        .seller-avatar {
+            width: 28px; height: 28px; border-radius: 50%; background: var(--primary-light);
+            display: flex; align-items: center; justify-content: center; color: white; font-size: 12px; font-weight: 600;
+        }
+        .seller-name { font-size: 13px; font-weight: 500; color: var(--text-secondary); }
+        .verified-badge { display: inline-flex; align-items: center; gap: 2px; color: var(--success); }
+        .verified-badge svg { width: 14px; height: 14px; }
+        .listing-time { font-size: 12px; color: var(--text-muted); }
+
+        /* Mobile Nav */
+        .mobile-nav {
+            display: none; position: fixed; bottom: 0; left: 0; right: 0; background: var(--bg-card);
+            border-top: 1px solid var(--border); padding: 8px 0; padding-bottom: calc(8px + env(safe-area-inset-bottom)); z-index: 100;
+        }
+        .mobile-nav-list { display: flex; justify-content: space-around; list-style: none; }
+        .mobile-nav-item { flex: 1; }
+        .mobile-nav-link {
+            display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px;
+            text-decoration: none; color: var(--text-muted); font-size: 11px; font-weight: 500; transition: color 0.2s ease;
+        }
+        .mobile-nav-link.active, .mobile-nav-link:hover { color: var(--primary); }
+        .mobile-nav-link svg { width: 24px; height: 24px; }
+        .mobile-nav-post {
+            width: 56px; height: 56px; background: linear-gradient(135deg, var(--secondary) 0%, #F97316 100%);
+            border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            margin-top: -28px; box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
+        }
+        .mobile-nav-post svg { width: 28px; height: 28px; color: white; }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed; inset: 0; background: rgba(0, 0, 0, 0.5); backdrop-filter: blur(4px);
+            z-index: 200; display: none; align-items: center; justify-content: center; padding: 20px;
+        }
+        .modal-overlay.active { display: flex; }
+        .modal {
+            background: var(--bg-card); border-radius: var(--radius-lg); width: 100%;
+            max-width: 480px; max-height: 90vh; overflow-y: auto;
+        }
+        .modal-header {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 20px 24px; border-bottom: 1px solid var(--border);
+        }
+        .modal-title { font-size: 18px; font-weight: 600; }
+        .modal-close {
+            width: 36px; height: 36px; display: flex; align-items: center; justify-content: center;
+            border-radius: 50%; cursor: pointer; transition: background 0.2s ease;
+        }
+        .modal-close:hover { background: var(--bg); }
+        .modal-body { padding: 24px; }
+
+        /* Auth */
+        .auth-options { display: flex; flex-direction: column; gap: 12px; }
+        .auth-btn {
+            display: flex; align-items: center; justify-content: center; gap: 12px;
+            padding: 14px 20px; border: 1px solid var(--border); border-radius: var(--radius);
+            font-size: 15px; font-weight: 500; cursor: pointer; transition: all 0.2s ease; background: white;
+        }
+        .auth-btn:hover { background: var(--bg); border-color: var(--text-muted); }
+        .auth-btn svg { width: 20px; height: 20px; }
+        .auth-divider { display: flex; align-items: center; gap: 16px; margin: 24px 0; color: var(--text-muted); font-size: 13px; }
+        .auth-divider::before, .auth-divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+        /* Form */
+        .form-group { margin-bottom: 20px; }
+        .form-label { display: block; font-size: 14px; font-weight: 500; margin-bottom: 8px; color: var(--text); }
+        .form-input { width: 100%; padding: 12px 16px; border: 1px solid var(--border); border-radius: var(--radius); font-size: 15px; transition: all 0.2s ease; }
+        .form-input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.1); }
+        .form-select {
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2378716C' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+            background-repeat: no-repeat; background-position: right 12px center; padding-right: 40px;
+        }
+        .form-textarea { min-height: 120px; resize: vertical; }
+        .image-upload {
+            border: 2px dashed var(--border); border-radius: var(--radius); padding: 32px;
+            text-align: center; cursor: pointer; transition: all 0.2s ease;
+        }
+        .image-upload:hover { border-color: var(--primary); background: rgba(13, 148, 136, 0.02); }
+        .image-upload svg { width: 48px; height: 48px; color: var(--text-muted); margin-bottom: 12px; }
+        .image-upload-text { color: var(--text-secondary); font-size: 14px; }
+        .image-upload-hint { color: var(--text-muted); font-size: 12px; margin-top: 4px; }
+        
+        .category-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+        .category-option {
+            display: flex; flex-direction: column; align-items: center; gap: 8px;
+            padding: 16px 12px; border: 1px solid var(--border); border-radius: var(--radius);
+            cursor: pointer; transition: all 0.2s ease; text-align: center;
+        }
+        .category-option:hover, .category-option.selected { border-color: var(--primary); background: rgba(13, 148, 136, 0.05); }
+        .category-option.selected { background: var(--primary); color: white; }
+        .category-option svg { width: 28px; height: 28px; }
+        .category-option span { font-size: 12px; font-weight: 500; }
+
+        /* Footer */
+        footer { background: var(--text); color: white; padding: 48px 0 24px; margin-bottom: 70px; }
+        .footer-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 32px; margin-bottom: 32px; }
+        .footer-brand { max-width: 280px; }
+        .footer-logo { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+        .footer-logo .logo-icon { background: var(--primary); }
+        .footer-logo .logo-text { color: white; }
+        .footer-tagline { color: rgba(255, 255, 255, 0.6); font-size: 14px; line-height: 1.6; }
+        .footer-section h4 { font-size: 14px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 16px; color: rgba(255, 255, 255, 0.8); }
+        .footer-links { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+        .footer-links a { color: rgba(255, 255, 255, 0.6); text-decoration: none; font-size: 14px; transition: color 0.2s ease; }
+        .footer-links a:hover { color: white; }
+        .footer-bottom { display: flex; justify-content: space-between; align-items: center; padding-top: 24px; border-top: 1px solid rgba(255, 255, 255, 0.1); flex-wrap: wrap; gap: 16px; }
+        .footer-copyright { color: rgba(255, 255, 255, 0.5); font-size: 13px; }
+        .footer-social { display: flex; gap: 16px; }
+        .footer-social a { width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; background: rgba(255, 255, 255, 0.1); border-radius: 50%; color: white; transition: all 0.2s ease; }
+        .footer-social a:hover { background: var(--primary); transform: translateY(-2px); }
+
+        /* Toast */
+        .toast-container { position: fixed; bottom: 100px; right: 20px; z-index: 300; display: flex; flex-direction: column; gap: 12px; }
+        .toast { display: flex; align-items: center; gap: 12px; padding: 14px 20px; background: var(--text); color: white; border-radius: var(--radius); box-shadow: var(--shadow-lg); animation: slideIn 0.3s ease; }
+        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        .toast.success { background: var(--success); }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header-main { flex-wrap: wrap; }
+            .search-bar { order: 3; max-width: 100%; flex-basis: 100%; }
+            .post-btn span { display: none; }
+            .post-btn { padding: 12px; }
+            .hero { padding: 32px 0; }
+            .hero-stats { gap: 24px; }
+            .mobile-nav { display: block; }
+            footer { margin-bottom: 80px; }
+            .category-grid { grid-template-columns: repeat(2, 1fr); }
+            .desktop-only { display: none !important; }
+        }
+        @media (min-width: 769px) { .mobile-only { display: none !important; } }
+        
+        .fade-in { animation: fadeIn 0.5s ease forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .stagger-1 { animation-delay: 0.1s; }
+        .stagger-2 { animation-delay: 0.2s; }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="container">
+            <div class="header-main">
+                <a href="#" class="logo">
+                    <div class="logo-icon">ر</div>
+                    <div class="logo-text">Ri<span>zq</span></div>
+                </a>
+                <div class="search-bar">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                    <input type="text" placeholder="Search for anything..." id="searchInput">
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn-ghost lang-switch" onclick="toggleLanguage()">عربي</button>
+                    <button class="btn btn-ghost desktop-only" onclick="openModal('authModal')">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                        <span>Sign In</span>
+                    </button>
+                    <button class="btn btn-primary post-btn desktop-only" onclick="openModal('postModal')">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+                        <span>Post Free Ad</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- Categories -->
+        <nav class="categories-nav">
+            <div class="container">
+                <ul class="categories-list" id="categoriesList">
+                    <li class="category-item"><a href="#" class="category-link active" data-category="all">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>All</a></li>
+                    <li class="category-item"><a href="#" class="category-link" data-category="automobiles">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></svg>Automobiles</a></li>
+                    <li class="category-item"><a href="#" class="category-link" data-category="electronics">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></svg>Electronics</a></li>
+                    <li class="category-item"><a href="#" class="category-link" data-category="property">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>Property</a></li>
+                    <li class="category-item"><a href="#" class="category-link" data-category="jobs">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="14" x="2" y="7" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>Jobs</a></li>
+                    <li class="category-item"><a href="#" class="category-link" data-category="fashion">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/></svg>Fashion</a></li>
+                    <li class="category-item"><a href="#" class="category-link" data-category="home">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 9v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V9"/><path d="M9 22V12h6v10"/><path d="M2 10.6L12 2l10 8.6"/></svg>Home & Garden</a></li>
+                    <li class="category-item"><a href="#" class="category-link" data-category="services">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>Services</a></li>
+                </ul>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Hero -->
+    <section class="hero">
+        <div class="container">
+            <h1 class="fade-in">Buy & Sell <span>Freely</span> in the GCC</h1>
+            <p class="fade-in stagger-1">The cleanest marketplace in the Gulf. No fees, no clutter, just deals.</p>
+            <div class="hero-stats fade-in stagger-2">
+                <div class="stat"><div class="stat-value">50K+</div><div class="stat-label">Active Listings</div></div>
+                <div class="stat"><div class="stat-value">120K+</div><div class="stat-label">Happy Users</div></div>
+                <div class="stat"><div class="stat-value">6</div><div class="stat-label">GCC Countries</div></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Location Filter -->
+    <div class="location-bar">
+        <div class="container">
+            <div class="location-selector">
+                <div class="location-chip active" data-location="all">🌍 All GCC</div>
+                <div class="location-chip" data-location="kw">🇰🇼 Kuwait</div>
+                <div class="location-chip" data-location="sa">🇸🇦 Saudi Arabia</div>
+                <div class="location-chip" data-location="ae">🇦🇪 UAE</div>
+                <div class="location-chip" data-location="qa">🇶🇦 Qatar</div>
+                <div class="location-chip" data-location="bh">🇧🇭 Bahrain</div>
+                <div class="location-chip" data-location="om">🇴🇲 Oman</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Listings -->
+    <section class="listings-section">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">Latest Listings</h2>
+                <div class="section-actions">
+                    <button class="filter-btn">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M7 12h10"/><path d="M10 18h4"/></svg>Filters
+                    </button>
+                    <button class="filter-btn">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 16 4 4 4-4"/><path d="M7 20V4"/><path d="m21 8-4-4-4 4"/><path d="M17 4v16"/></svg>Sort: Newest
+                    </button>
+                </div>
+            </div>
+            <div class="listings-grid" id="listingsGrid"></div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <div class="footer-logo">
+                        <div class="logo-icon">ر</div>
+                        <div class="logo-text">Ri<span>zq</span></div>
+                    </div>
+                    <p class="footer-tagline">The GCC's cleanest marketplace. Buy and sell anything, completely free.</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Categories</h4>
+                    <ul class="footer-links">
+                        <li><a href="#">Automobiles</a></li>
+                        <li><a href="#">Electronics</a></li>
+                        <li><a href="#">Property</a></li>
+                        <li><a href="#">Jobs</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Company</h4>
+                    <ul class="footer-links">
+                        <li><a href="#">About Us</a></li>
+                        <li><a href="#">Contact</a></li>
+                        <li><a href="#">Careers</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Support</h4>
+                    <ul class="footer-links">
+                        <li><a href="#">Help Center</a></li>
+                        <li><a href="#">Safety Tips</a></li>
+                        <li><a href="#">Terms of Use</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p class="footer-copyright">© 2025 Rizq. All rights reserved.</p>
+                <div class="footer-social">
+                    <a href="#"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg></a>
+                    <a href="#"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg></a>
+                    <a href="#"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 4s-.7 2.1-2 3.4c1.6 10-9.4 17.3-18 11.6 2.2.1 4.4-.6 6-2C3 15.5.5 9.6 3 5c2.2 2.6 5.6 4.1 9 4-.9-4.2 4-6.6 7-3.8 1.1 0 3-1.2 3-1.2z"/></svg></a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Mobile Nav -->
+    <nav class="mobile-nav">
+        <ul class="mobile-nav-list">
+            <li class="mobile-nav-item"><a href="#" class="mobile-nav-link active">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>Home</a></li>
+            <li class="mobile-nav-item"><a href="#" class="mobile-nav-link">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>Search</a></li>
+            <li class="mobile-nav-item"><a href="#" class="mobile-nav-link" onclick="openModal('postModal'); return false;">
+                <div class="mobile-nav-post"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14"/><path d="M5 12h14"/></svg></div></a></li>
+            <li class="mobile-nav-item"><a href="#" class="mobile-nav-link">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>Favorites</a></li>
+            <li class="mobile-nav-item"><a href="#" class="mobile-nav-link" onclick="openModal('authModal'); return false;">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Account</a></li>
+        </ul>
+    </nav>
+
+    <!-- Auth Modal -->
+    <div class="modal-overlay" id="authModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">Welcome to Rizq</h3>
+                <div class="modal-close" onclick="closeModal('authModal')">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                </div>
+            </div>
+            <div class="modal-body">
+                <div class="auth-options">
+                    <button class="auth-btn" onclick="signInWithGoogle()">
+                        <svg viewBox="0 0 24 24" width="20" height="20"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+                        Continue with Google
+                    </button>
+                    <button class="auth-btn">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M16.365 1.43c0 1.14-.493 2.27-1.177 3.08-.744.9-1.99 1.57-2.987 1.57-.12 0-.23-.02-.3-.03-.01-.06-.04-.22-.04-.39 0-1.15.572-2.27 1.206-2.98.804-.94 2.142-1.64 3.248-1.68.03.13.05.28.05.43zm4.565 15.71c-.03.07-.463 1.58-1.518 3.12-.945 1.34-1.94 2.71-3.43 2.71-1.517 0-1.9-.88-3.63-.88-1.698 0-2.302.91-3.67.91-1.377 0-2.332-1.26-3.428-2.8-1.287-1.82-2.323-4.63-2.323-7.28 0-4.28 2.797-6.55 5.552-6.55 1.448 0 2.675.95 3.6.95.865 0 2.222-1.01 3.902-1.01.613 0 2.886.06 4.374 2.19-.13.09-2.383 1.37-2.383 4.19 0 3.26 2.854 4.42 2.955 4.45z"/></svg>
+                        Continue with Apple
+                    </button>
+                </div>
+                <div class="auth-divider">or</div>
+                <form onsubmit="return false;">
+                    <div class="form-group">
+                        <label class="form-label">Phone Number</label>
+                        <input type="tel" class="form-input" placeholder="+965 XXXX XXXX">
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">Continue with Phone</button>
+                </form>
+                <p style="text-align: center; margin-top: 20px; font-size: 13px; color: var(--text-muted);">
+                    By continuing, you agree to our <a href="#" style="color: var(--primary);">Terms</a> and <a href="#" style="color: var(--primary);">Privacy Policy</a>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Post Modal -->
+    <div class="modal-overlay" id="postModal">
+        <div class="modal" style="max-width: 600px;">
+            <div class="modal-header">
+                <h3 class="modal-title">Post Your Free Ad</h3>
+                <div class="modal-close" onclick="closeModal('postModal')">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                </div>
+            </div>
+            <div class="modal-body">
+                <form onsubmit="submitAd(event)">
+                    <div class="form-group">
+                        <label class="form-label">Select Category</label>
+                        <div class="category-grid">
+                            <div class="category-option" onclick="selectCategory(this, 'automobiles')">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></svg>
+                                <span>Automobiles</span>
+                            </div>
+                            <div class="category-option" onclick="selectCategory(this, 'electronics')">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></svg>
+                                <span>Electronics</span>
+                            </div>
+                            <div class="category-option" onclick="selectCategory(this, 'property')">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                                <span>Property</span>
+                            </div>
+                            <div class="category-option" onclick="selectCategory(this, 'jobs')">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="14" x="2" y="7" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+                                <span>Jobs</span>
+                            </div>
+                            <div class="category-option" onclick="selectCategory(this, 'fashion')">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/></svg>
+                                <span>Fashion</span>
+                            </div>
+                            <div class="category-option" onclick="selectCategory(this, 'other')">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>
+                                <span>Other</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Photos</label>
+                        <div class="image-upload" onclick="document.getElementById('imageInput').click()">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+                            <p class="image-upload-text">Click to upload photos</p>
+                            <p class="image-upload-hint">Add up to 10 photos. First photo is the cover.</p>
+                        </div>
+                        <input type="file" id="imageInput" multiple accept="image/*" hidden>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Title</label>
+                        <input type="text" class="form-input" placeholder="What are you selling?" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Price</label>
+                        <input type="text" class="form-input" placeholder="Enter price (e.g., 500 KWD)">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Location</label>
+                        <select class="form-input form-select" required>
+                            <option value="">Select your location</option>
+                            <option value="kw">🇰🇼 Kuwait</option>
+                            <option value="sa">🇸🇦 Saudi Arabia</option>
+                            <option value="ae">🇦🇪 UAE</option>
+                            <option value="qa">🇶🇦 Qatar</option>
+                            <option value="bh">🇧🇭 Bahrain</option>
+                            <option value="om">🇴🇲 Oman</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Description</label>
+                        <textarea class="form-input form-textarea" placeholder="Describe your item in detail..."></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+                        Post Ad for Free
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script>
+        // Sample listings data
+        const listings = [
+            { id: 1, title: "2022 Toyota Land Cruiser GXR - Excellent Condition", price: "28,500 KWD", category: "automobiles", location: "Kuwait City", locationCode: "kw", time: "2 hours ago", image: "https://images.unsplash.com/photo-1625231334168-25433d83e8fa?w=600", seller: { name: "Ahmed K.", initial: "A", verified: true }, badge: "featured" },
+            { id: 2, title: "iPhone 15 Pro Max 256GB - Natural Titanium", price: "350 KWD", category: "electronics", location: "Dubai, UAE", locationCode: "ae", time: "5 hours ago", image: "https://images.unsplash.com/photo-1695048133142-1a20484d2569?w=600", seller: { name: "Sara M.", initial: "S", verified: true }, badge: null },
+            { id: 3, title: "Spacious 3BR Apartment - Sea View", price: "650 KWD/mo", category: "property", location: "Salmiya", locationCode: "kw", time: "1 day ago", image: "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?w=600", seller: { name: "Real Estate Pro", initial: "R", verified: true }, badge: null },
+            { id: 4, title: "Senior Software Engineer - Remote", price: "Competitive", category: "jobs", location: "Riyadh", locationCode: "sa", time: "3 days ago", image: "https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=600", seller: { name: "Tech Co.", initial: "T", verified: true }, badge: "new" },
+            { id: 5, title: "MacBook Pro 16\" M3 Max - 48GB RAM", price: "850 KWD", category: "electronics", location: "Doha", locationCode: "qa", time: "6 hours ago", image: "https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=600", seller: { name: "Mohammed A.", initial: "M", verified: false }, badge: null },
+            { id: 6, title: "Designer Italian Leather Sofa Set", price: "2,200 KWD", category: "home", location: "Manama", locationCode: "bh", time: "12 hours ago", image: "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=600", seller: { name: "Home Decor", initial: "H", verified: true }, badge: null },
+            { id: 7, title: "2023 Mercedes-Benz G63 AMG", price: "85,000 KWD", category: "automobiles", location: "Abu Dhabi", locationCode: "ae", time: "1 hour ago", image: "https://images.unsplash.com/photo-1520031441872-265e4ff70366?w=600", seller: { name: "Luxury Cars", initial: "L", verified: true }, badge: "featured" },
+            { id: 8, title: "PlayStation 5 + 2 Controllers", price: "150 KWD", category: "electronics", location: "Muscat", locationCode: "om", time: "4 hours ago", image: "https://images.unsplash.com/photo-1606144042614-b2417e99c4e3?w=600", seller: { name: "Gamer Hub", initial: "G", verified: false }, badge: null },
+        ];
+
+        let currentCategory = 'all';
+        let currentLocation = 'all';
+        let favorites = new Set();
+
+        // Render listings
+        function renderListings() {
+            const grid = document.getElementById('listingsGrid');
+            const filtered = listings.filter(l => 
+                (currentCategory === 'all' || l.category === currentCategory) &&
+                (currentLocation === 'all' || l.locationCode === currentLocation)
+            );
+            
+            grid.innerHTML = filtered.map(listing => `
+                <div class="listing-card" onclick="viewListing(${listing.id})">
+                    <div class="listing-image">
+                        <img src="${listing.image}" alt="${listing.title}" loading="lazy">
+                        ${listing.badge ? `<span class="listing-badge ${listing.badge}">${listing.badge}</span>` : ''}
+                        <div class="listing-favorite ${favorites.has(listing.id) ? 'active' : ''}" onclick="toggleFavorite(event, ${listing.id})">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+                        </div>
+                    </div>
+                    <div class="listing-content">
+                        <div class="listing-price">${listing.price}</div>
+                        <div class="listing-title">${listing.title}</div>
+                        <div class="listing-meta">
+                            <span class="listing-meta-item">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                                ${listing.location}
+                            </span>
+                            <span class="listing-meta-item">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                                ${listing.time}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="listing-footer">
+                        <div class="listing-seller">
+                            <div class="seller-avatar">${listing.seller.initial}</div>
+                            <span class="seller-name">${listing.seller.name}</span>
+                            ${listing.seller.verified ? '<span class="verified-badge"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></span>' : ''}
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Category filter
+        document.querySelectorAll('.category-link').forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                document.querySelectorAll('.category-link').forEach(l => l.classList.remove('active'));
+                link.classList.add('active');
+                currentCategory = link.dataset.category;
+                renderListings();
+            });
+        });
+
+        // Location filter
+        document.querySelectorAll('.location-chip').forEach(chip => {
+            chip.addEventListener('click', () => {
+                document.querySelectorAll('.location-chip').forEach(c => c.classList.remove('active'));
+                chip.classList.add('active');
+                currentLocation = chip.dataset.location;
+                renderListings();
+            });
+        });
+
+        // Favorites
+        function toggleFavorite(e, id) {
+            e.stopPropagation();
+            if (favorites.has(id)) {
+                favorites.delete(id);
+                showToast('Removed from favorites');
+            } else {
+                favorites.add(id);
+                showToast('Added to favorites', 'success');
+            }
+            renderListings();
+        }
+
+        // Modals
+        function openModal(id) { document.getElementById(id).classList.add('active'); }
+        function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+
+        // Close modal on overlay click
+        document.querySelectorAll('.modal-overlay').forEach(overlay => {
+            overlay.addEventListener('click', (e) => {
+                if (e.target === overlay) overlay.classList.remove('active');
+            });
+        });
+
+        // Category selection in post form
+        let selectedCategory = null;
+        function selectCategory(el, cat) {
+            document.querySelectorAll('.category-option').forEach(o => o.classList.remove('selected'));
+            el.classList.add('selected');
+            selectedCategory = cat;
+        }
+
+        // Submit ad
+        function submitAd(e) {
+            e.preventDefault();
+            showToast('Ad posted successfully!', 'success');
+            closeModal('postModal');
+        }
+
+        // Toast notifications
+        function showToast(message, type = '') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.innerHTML = `
+                ${type === 'success' ? '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>' : ''}
+                <span>${message}</span>
+            `;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        // View listing (placeholder)
+        function viewListing(id) {
+            const listing = listings.find(l => l.id === id);
+            showToast(`Viewing: ${listing.title}`);
+        }
+
+        // Google Sign In (placeholder)
+        function signInWithGoogle() {
+            showToast('Google Sign-In would open here', 'success');
+            closeModal('authModal');
+        }
+
+        // Language toggle
+        function toggleLanguage() {
+            const body = document.body;
+            const btn = document.querySelector('.lang-switch');
+            if (body.dir === 'rtl') {
+                body.dir = 'ltr';
+                body.lang = 'en';
+                btn.textContent = 'عربي';
+            } else {
+                body.dir = 'rtl';
+                body.lang = 'ar';
+                btn.textContent = 'English';
+            }
+        }
+
+        // Search
+        document.getElementById('searchInput').addEventListener('input', (e) => {
+            const query = e.target.value.toLowerCase();
+            const filtered = listings.filter(l => l.title.toLowerCase().includes(query));
+            // For demo, just show count
+            if (query.length > 2) {
+                showToast(`Found ${filtered.length} results`);
+            }
+        });
+
+        // Initialize
+        renderListings();
+    </script>
+</body>
+</html>
