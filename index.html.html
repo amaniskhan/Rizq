@@ -352,11 +352,6 @@
         <div class="container">
             <h1 class="fade-in">Buy & Sell <span>Freely</span> in the GCC</h1>
             <p class="fade-in stagger-1">The cleanest marketplace in the Gulf. No fees, no clutter, just deals.</p>
-            <div class="hero-stats fade-in stagger-2">
-                <div class="stat"><div class="stat-value">50K+</div><div class="stat-label">Active Listings</div></div>
-                <div class="stat"><div class="stat-value">120K+</div><div class="stat-label">Happy Users</div></div>
-                <div class="stat"><div class="stat-value">6</div><div class="stat-label">GCC Countries</div></div>
-            </div>
         </div>
     </section>
 
@@ -364,13 +359,13 @@
     <div class="location-bar">
         <div class="container">
             <div class="location-selector">
-                <div class="location-chip active" data-location="all">🌍 All GCC</div>
-                <div class="location-chip" data-location="kw">🇰🇼 Kuwait</div>
-                <div class="location-chip" data-location="sa">🇸🇦 Saudi Arabia</div>
-                <div class="location-chip" data-location="ae">🇦🇪 UAE</div>
-                <div class="location-chip" data-location="qa">🇶🇦 Qatar</div>
-                <div class="location-chip" data-location="bh">🇧🇭 Bahrain</div>
-                <div class="location-chip" data-location="om">🇴🇲 Oman</div>
+                <div class="location-chip active" data-location="all">All GCC</div>
+                <div class="location-chip" data-location="kw">Kuwait</div>
+                <div class="location-chip" data-location="sa">Saudi Arabia</div>
+                <div class="location-chip" data-location="ae">UAE</div>
+                <div class="location-chip" data-location="qa">Qatar</div>
+                <div class="location-chip" data-location="bh">Bahrain</div>
+                <div class="location-chip" data-location="om">Oman</div>
             </div>
         </div>
     </div>
@@ -553,12 +548,12 @@
                         <label class="form-label">Location</label>
                         <select class="form-input form-select" required>
                             <option value="">Select your location</option>
-                            <option value="kw">🇰🇼 Kuwait</option>
-                            <option value="sa">🇸🇦 Saudi Arabia</option>
-                            <option value="ae">🇦🇪 UAE</option>
-                            <option value="qa">🇶🇦 Qatar</option>
-                            <option value="bh">🇧🇭 Bahrain</option>
-                            <option value="om">🇴🇲 Oman</option>
+                            <option value="kw">Kuwait</option>
+                            <option value="sa">Saudi Arabia</option>
+                            <option value="ae">UAE</option>
+                            <option value="qa">Qatar</option>
+                            <option value="bh">Bahrain</option>
+                            <option value="om">Oman</option>
                         </select>
                     </div>
                     <div class="form-group">
@@ -578,17 +573,8 @@
     <div class="toast-container" id="toastContainer"></div>
 
     <script>
-        // Sample listings data
-        const listings = [
-            { id: 1, title: "2022 Toyota Land Cruiser GXR - Excellent Condition", price: "28,500 KWD", category: "automobiles", location: "Kuwait City", locationCode: "kw", time: "2 hours ago", image: "https://images.unsplash.com/photo-1625231334168-25433d83e8fa?w=600", seller: { name: "Ahmed K.", initial: "A", verified: true }, badge: "featured" },
-            { id: 2, title: "iPhone 15 Pro Max 256GB - Natural Titanium", price: "350 KWD", category: "electronics", location: "Dubai, UAE", locationCode: "ae", time: "5 hours ago", image: "https://images.unsplash.com/photo-1695048133142-1a20484d2569?w=600", seller: { name: "Sara M.", initial: "S", verified: true }, badge: null },
-            { id: 3, title: "Spacious 3BR Apartment - Sea View", price: "650 KWD/mo", category: "property", location: "Salmiya", locationCode: "kw", time: "1 day ago", image: "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?w=600", seller: { name: "Real Estate Pro", initial: "R", verified: true }, badge: null },
-            { id: 4, title: "Senior Software Engineer - Remote", price: "Competitive", category: "jobs", location: "Riyadh", locationCode: "sa", time: "3 days ago", image: "https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=600", seller: { name: "Tech Co.", initial: "T", verified: true }, badge: "new" },
-            { id: 5, title: "MacBook Pro 16\" M3 Max - 48GB RAM", price: "850 KWD", category: "electronics", location: "Doha", locationCode: "qa", time: "6 hours ago", image: "https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=600", seller: { name: "Mohammed A.", initial: "M", verified: false }, badge: null },
-            { id: 6, title: "Designer Italian Leather Sofa Set", price: "2,200 KWD", category: "home", location: "Manama", locationCode: "bh", time: "12 hours ago", image: "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=600", seller: { name: "Home Decor", initial: "H", verified: true }, badge: null },
-            { id: 7, title: "2023 Mercedes-Benz G63 AMG", price: "85,000 KWD", category: "automobiles", location: "Abu Dhabi", locationCode: "ae", time: "1 hour ago", image: "https://images.unsplash.com/photo-1520031441872-265e4ff70366?w=600", seller: { name: "Luxury Cars", initial: "L", verified: true }, badge: "featured" },
-            { id: 8, title: "PlayStation 5 + 2 Controllers", price: "150 KWD", category: "electronics", location: "Muscat", locationCode: "om", time: "4 hours ago", image: "https://images.unsplash.com/photo-1606144042614-b2417e99c4e3?w=600", seller: { name: "Gamer Hub", initial: "G", verified: false }, badge: null },
-        ];
+        // Listings data (empty - ready for real users)
+        const listings = [];
 
         let currentCategory = 'all';
         let currentLocation = 'all';
@@ -601,6 +587,25 @@
                 (currentCategory === 'all' || l.category === currentCategory) &&
                 (currentLocation === 'all' || l.locationCode === currentLocation)
             );
+            
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div style="grid-column: 1 / -1; text-align: center; padding: 64px 20px;">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="1.5" style="margin-bottom: 16px;">
+                            <rect width="18" height="18" x="3" y="3" rx="2" ry="2"/>
+                            <circle cx="9" cy="9" r="2"/>
+                            <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>
+                        </svg>
+                        <h3 style="font-size: 20px; margin-bottom: 8px; color: var(--text);">No listings yet</h3>
+                        <p style="color: var(--text-secondary); font-size: 15px; max-width: 300px; margin: 0 auto 24px;">Be the first to post an ad and start selling in the GCC!</p>
+                        <button class="btn btn-primary" onclick="openModal('postModal')">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+                            Post Your First Ad
+                        </button>
+                    </div>
+                `;
+                return;
+            }
             
             grid.innerHTML = filtered.map(listing => `
                 <div class="listing-card" onclick="viewListing(${listing.id})">
